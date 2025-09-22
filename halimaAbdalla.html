@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Online Apartment Booking System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      margin: 0; 
+      padding: 0; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+
+    /* Header Styles */
+    header { 
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white; 
+      padding: 1.5em; 
+      text-align: center; 
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      font-size: 2.5em;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+      to { text-shadow: 2px 2px 20px rgba(255,255,255,0.3); }
+    }
+
+    /* Navigation */
+    nav { 
+      background: rgba(52, 73, 94, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 1em; 
+      text-align: center; 
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    nav a { 
+      color: white; 
+      margin: 0 20px; 
+      text-decoration: none; 
+      cursor: pointer;
+      padding: 10px 20px;
+      border-radius: 25px;
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+
+    nav a:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+    }
+
+    .container { 
+      padding: 2em; 
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* User Panel Styles */
+    .user-panel {
+      background: rgba(255,255,255,0.95);
+      border-radius: 20px;
+      padding: 2em;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .apartment { 
+      border: none;
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+      margin-bottom: 2em; 
+      padding: 2em; 
+      display: flex; 
+      gap: 2em; 
+      align-items: center;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+
+    .apartment:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+
+    .apartment img { 
+      width: 300px; 
+      height: 200px; 
+      object-fit: cover; 
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    form { 
+      background: rgba(255,255,255,0.95);
+      padding: 2em; 
+      border: none;
+      border-radius: 15px;
+      margin-top: 1em;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    form input, form select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 2px solid #e1e8ed;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    form input:focus, form select:focus {
+      border-color: #667eea;
+      outline: none;
+      box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+    }
+
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    /* Admin Panel Styles - Extraordinary Design */
+    .admin-panel {
+      background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+      color: #00ffff;
+      border-radius: 20px;
+      padding: 2em;
+      box-shadow: 0 0 50px rgba(0, 255, 255, 0.3);
+      border: 1px solid rgba(0, 255, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .admin-panel::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0,255,255,0.1) 0%, transparent 70%);
+      animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .admin-header {
+      text-align: center;
+      margin-bottom: 2em;
+      position: relative;
+      z-index: 2;
+    }
+
+    .admin-header h2 {
+      font-size: 2.5em;
+      text-shadow: 0 0 20px #00ffff;
+      margin-bottom: 0.5em;
+    }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2em;
+      margin-bottom: 2em;
+      position: relative;
+      z-index: 2;
+    }
+
+    .stat-card {
+      background: rgba(0, 0, 0, 0.6);
+      border: 2px solid #00ffff;
+      border-radius: 15px;
+      padding: 1.5em;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+    }
+
+    .stat-number {
+      font-size: 2.5em;
+      font-weight: bold;
+      color: #ff00ff;
+      text-shadow: 0 0 10px #ff00ff;
+    }
+
+    .digital-clock {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #00ff00;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 1.2em;
+      border: 1px solid #00ff00;
+      z-index: 3;
+    }
+
+    .log-viewer {
+      background: rgba(0, 0, 0, 0.8);
+      border: 2px solid #ff6b35;
+      border-radius: 15px;
+      padding: 1.5em;
+      margin-top: 2em;
+      max-height: 400px;
+      overflow-y: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .log-entry {
+      background: rgba(255, 107, 53, 0.1);
+      border-left: 4px solid #ff6b35;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+    }
+
+    .log-timestamp {
+      color: #00ff00;
+      font-weight: bold;
+    }
+
+    .log-user {
+      color: #00ffff;
+    }
+
+    .log-action {
+      color: #ffffff;
+    }
+
+    .activity-feed {
+      background: rgba(0, 0, 0, 0.8);
+      border: 2px solid #9d4edd;
+      border-radius: 15px;
+      padding: 1.5em;
+      margin-top: 2em;
+      position: relative;
+      z-index: 2;
+    }
+
+    .activity-item {
+      background: rgba(157, 78, 221, 0.1);
+      border-left: 4px solid #9d4edd;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .hidden { display: none; }
+    .error { color: #ff4757; margin-top: 10px; }
+    .receipt, .booking-list { 
+      background: rgba(255,255,255,0.95);
+      padding: 2em; 
+      border: none;
+      border-radius: 15px;
+      margin-top: 1em;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .apartment {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .apartment img {
+        width: 100%;
+        max-width: 300px;
+      }
+      
+      nav a {
+        display: block;
+        margin: 5px 0;
+      }
+      
+      .admin-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏢 Premium Apartment Booking System</h1>
+</header>
+
+<nav>
+  <a onclick="showSection('login')">🔐 Login</a>
+  <a onclick="showSection('listings')">🏠 Listings</a>
+  <a onclick="showSection('book')">📝 Book</a>
+  <a onclick="showSection('payment')">💳 Payment</a>
+  <a onclick="showSection('mybookings')">📋 My Bookings</a>
+</nav>
+
+<div class="container">
+
+  <!-- LOGIN SECTION -->
+  <section id="login" class="section">
+    <div class="user-panel">
+      <h2>🔐 User Login</h2>
+      <form onsubmit="login(event)">
+        <label>Username: <input type="text" id="username" required></label><br><br>
+        <label>Password: <input type="password" id="password" required></label><br><br>
+        <button type="submit">Login</button>
+        <div id="loginError" class="error"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- LISTINGS SECTION -->
+  <section id="listings" class="section hidden">
+    <div class="user-panel">
+      <h2>🏠 Available Apartments</h2>
+      <div class="apartment">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80" alt="2 Bedroom Nairobi">
+        <div>
+          <h3>🌟 2 Bedroom Apartment - Nairobi</h3>
+          <p><strong>Price:</strong> KES 25,000/month</p>
+          <p><strong>Status:</strong> ✅ Available</p>
+          <p><strong>Features:</strong> Modern kitchen, Balcony, Parking</p>
+        </div>
+      </div>
+      <div class="apartment">
+        <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=600&q=80" alt="Studio Mombasa">
+        <div>
+          <h3>🏖️ Studio Apartment - Mombasa</h3>
+          <p><strong>Price:</strong> KES 15,000/month</p>
+          <p><strong>Status:</strong> ✅ Available</p>
+          <p><strong>Features:</strong> Ocean view, WiFi, AC</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING FORM -->
+  <section id="book" class="section hidden">
+    <div class="user-panel">
+      <h2>📝 Book an Apartment</h2>
+      <form onsubmit="submitBooking(event)">
+        <label>Full Name: <input type="text" id="bookName" required></label><br><br>
+        <label>Email Address: <input type="email" id="bookEmail" required></label><br><br>
+        <label>Phone Number: <input type="tel" id="bookPhone" required></label><br><br>
+        <label>Choose Apartment:
+          <select id="bookApartment" required>
+            <option value="">Select an apartment...</option>
+            <option>2 Bedroom - Nairobi</option>
+            <option>Studio - Mombasa</option>
+          </select>
+        </label><br><br>
+        <button type="submit">Submit Booking</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PAYMENT SECTION -->
+  <section id="payment" class="section hidden">
+    <div class="user-panel">
+      <h2>💳 Secure Payment</h2>
+      <form onsubmit="processPayment(event)">
+        <label>Cardholder Name: <input type="text" required></label><br><br>
+        <label>Card Number: <input type="text" pattern="\d{16}" maxlength="16" placeholder="1234 5678 9012 3456" required></label><br><br>
+        <label>Expiry Date: <input type="month" required></label><br><br>
+        <label>CVV: <input type="text" pattern="\d{3}" maxlength="3" placeholder="123" required></label><br><br>
+        <button type="submit">💳 Complete Payment</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CONFIRMATION SECTION -->
+  <section id="confirmation" class="section hidden">
+    <div class="user-panel">
+      <h2>✅ Booking Confirmation</h2>
+      <div class="receipt">
+        <p>🎉 Thank you, <strong id="confirmName"></strong>!</p>
+        <p>Your booking for <strong id="confirmApartment"></strong> was successful.</p>
+        <p>Amount Paid: <strong id="confirmAmount"></strong></p>
+        <p>Booking Reference: <strong id="confirmRef"></strong></p>
+        <p>📧 Confirmation email sent to your registered address.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MY BOOKINGS -->
+  <section id="mybookings" class="section hidden">
+    <div class="user-panel">
+      <h2>📋 My Bookings</h2>
+      <div id="bookingList"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN DASHBOARD -->
+  <section id="admin" class="section hidden">
+    <div class="admin-panel">
+      <div class="digital-clock" id="digitalClock"></div>
+      
+      <div class="admin-header">
+        <h2>⚡ ADMIN CONTROL CENTER ⚡</h2>
+        <p>Real-time System Monitoring & Analytics</p>
+      </div>
+
+      <div class="admin-stats">
+        <div class="stat-card">
+          <div class="stat-number" id="bookingCount">25</div>
+          <h3>Total Bookings</h3>
+          <p>📈 System Performance</p>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-number" id="revenueAmount">625K</div>
+          <h3>Revenue (KES)</h3>
+          <p>💰 Total Earnings</p>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-number" id="activeUsers">0</div>
+          <h3>Active Users</h3>
+          <p>👥 Currently Online</p>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-number" id="totalLogs">0</div>
+          <h3>System Logs</h3>
+          <p>📊 Activity Records</p>
+        </div>
+      </div>
+
+      <div class="activity-feed">
+        <h3>🔥 Real-Time Activity Feed</h3>
+        <div id="activityFeed">
+          <div class="activity-item">System initialized - Admin panel loaded</div>
+        </div>
+      </div>
+
+      <div class="log-viewer">
+        <h3>📜 Comprehensive System Logs</h3>
+        <div id="systemLogs">
+          <div class="log-entry">
+            <span class="log-timestamp">[SYSTEM]</span> 
+            <span class="log-action">Application started</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// Enhanced Logging System
+class ActivityLogger {
+  constructor() {
+    this.logs = JSON.parse(localStorage.getItem('apartmentSystemLogs')) || [];
+    this.sessions = JSON.parse(localStorage.getItem('apartmentSystemSessions')) || [];
+    this.currentSession = null;
+  }
+
+  log(action, user = 'Anonymous', details = {}) {
+    const timestamp = new Date().toISOString();
+    const logEntry = {
+      id: Date.now() + Math.random(),
+      timestamp,
+      user,
+      action,
+      details,
+      sessionId: this.currentSession?.id || 'no-session'
+    };
+    
+    // Immutable logging - append only
+    this.logs.push(logEntry);
+    this.saveLogs();
+    this.updateAdminDisplay(logEntry);
+    
+    return logEntry;
+  }
+
+  startSession(user, userType) {
+    const session = {
+      id: Date.now() + Math.random(),
+      user,
+      userType,
+      loginTime: new Date().toISOString(),
+      lastActivity: new Date().toISOString(),
+      actions: []
+    };
+    
+    this.currentSession = session;
+    this.sessions.push(session);
+    this.saveSessions();
+    
+    this.log('USER_LOGIN', user, { userType, loginTime: session.loginTime });
+    return session;
+  }
+
+  endSession() {
+    if (this.currentSession) {
+      this.currentSession.logoutTime = new Date().toISOString();
+      this.log('USER_LOGOUT', this.currentSession.user, { 
+        logoutTime: this.currentSession.logoutTime,
+        sessionDuration: this.getSessionDuration()
+      });
+      this.currentSession = null;
+      this.saveSessions();
+    }
+  }
+
+  getSessionDuration() {
+    if (!this.currentSession) return 0;
+    const start = new Date(this.currentSession.loginTime);
+    const end = new Date();
+    return Math.round((end - start) / 1000); // seconds
+  }
+
+  saveLogs() {
+    try {
+      localStorage.setItem('apartmentSystemLogs', JSON.stringify(this.logs));
+    } catch (e) {
+      console.error('Failed to save logs:', e);
+    }
+  }
+
+  saveSessions() {
+    try {
+      localStorage.setItem('apartmentSystemSessions', JSON.stringify(this.sessions));
+    } catch (e) {
+      console.error('Failed to save sessions:', e);
+    }
+  }
+
+  updateAdminDisplay(logEntry) {
+    if (document.getElementById('systemLogs')) {
+      const logsContainer = document.getElementById('systemLogs');
+      const logElement = document.createElement('div');
+      logElement.className = 'log-entry';
+      
+      const date = new Date(logEntry.timestamp);
+      logElement.innerHTML = `
+        <span class="log-timestamp">[${date.toLocaleTimeString()}]</span>
+        <span class="log-user">${logEntry.user}</span>
+        <span class="log-action">${logEntry.action}</span>
+        ${Object.keys(logEntry.details).length > 0 ? `<br>Details: ${JSON.stringify(logEntry.details)}` : ''}
+      `;
+      
+      logsContainer.insertBefore(logElement, logsContainer.firstChild);
+      
+      // Update activity feed
+      this.updateActivityFeed(logEntry);
+      
+      // Update stats
+      document.getElementById('totalLogs').textContent = this.logs.length;
+    }
+  }
+
+  updateActivityFeed(logEntry) {
+    const feed = document.getElementById('activityFeed');
+    if (feed) {
+      const activity = document.createElement('div');
+      activity.className = 'activity-item';
+      const date = new Date(logEntry.timestamp);
+      activity.innerHTML = `
+        <strong>${logEntry.user}</strong> ${logEntry.action.toLowerCase().replace('_', ' ')} 
+        <small>(${date.toLocaleTimeString()})</small>
+      `;
+      
+      feed.insertBefore(activity, feed.firstChild);
+      
+      // Keep only last 10 activities visible
+      while (feed.children.length > 10) {
+        feed.removeChild(feed.lastChild);
+      }
+    }
+  }
+
+  getAllLogs() {
+    return [...this.logs]; // Return copy to prevent modification
+  }
+
+  getAllSessions() {
+    return [...this.sessions]; // Return copy to prevent modification
+  }
+}
+
+// Initialize the logging system
+const logger = new ActivityLogger();
+
+// Enhanced System Variables
+let currentUserType = null;
+let currentUserName = "";
+let totalBookings = 25;
+let totalRevenue = 625000;
+let selectedApartment = "";
+let apartmentPrices = {
+  "2 Bedroom - Nairobi": 25000,
+  "Studio - Mombasa": 15000
+};
+let bookingHistory = JSON.parse(localStorage.getItem('bookingHistory')) || [];
+
+// Digital Clock for Admin Panel
+function updateDigitalClock() {
+  const now = new Date();
+  const timeString = now.toLocaleString();
+  const clockElement = document.getElementById('digitalClock');
+  if (clockElement) {
+    clockElement.textContent = timeString;
+  }
+}
+
+// Update clock every second
+setInterval(updateDigitalClock, 1000);
+
+// Enhanced Navigation with Logging
+function showSection(id) {
+  logger.log('NAVIGATE', currentUserName || 'Anonymous', { section: id });
+  
+  if ((id === 'book' || id === 'payment' || id === 'mybookings') && currentUserType === null) {
+    logger.log('ACCESS_DENIED', 'Anonymous', { section: id, reason: 'Not logged in' });
+    alert('Please login first to access this section.');
+    return;
+  }
+  if (id === 'admin' && currentUserType !== 'admin') {
+    logger.log('ACCESS_DENIED', currentUserName || 'Anonymous', { section: id, reason: 'Not admin' });
+    alert('Only Admin can access this section.');
+    return;
+  }
+
+  document.querySelectorAll('.section').forEach(sec => sec.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+
+  if (id === 'admin') {
+    updateAdminDashboard();
+    updateDigitalClock();
+  }
+  if (id === 'mybookings') showBookingHistory();
+  if (id === 'listings') logger.log('VIEW_LISTINGS', currentUserName || 'Anonymous');
+}
+
+// Enhanced Login with Comprehensive Logging
+function login(event) {
+  event.preventDefault();
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const errorDiv = document.getElementById('loginError');
+
+  logger.log('LOGIN_ATTEMPT', username, { timestamp: new Date().toISOString() });
+
+  if (username === 'admin' && password === 'admin123') {
+    currentUserType = 'admin';
+    currentUserName = 'Admin';
+    logger.startSession(currentUserName, currentUserType);
+    
+    alert('Login successful as Admin.');
+    showSection('admin');
+    
+    // Update active users count
+    updateActiveUsersCount();
+  } else if (username !== '' && password !== '') {
+    currentUserType = 'user';
+    currentUserName = username;
+    logger.startSession(currentUserName, currentUserType);
+    
+    alert(`Welcome, ${username}`);
+    showSection('book');
+    
+    // Update active users count
+    updateActiveUsersCount();
+  } else {
+    logger.log('LOGIN_FAILED', username, { reason: 'Invalid credentials' });
+    errorDiv.textContent = 'Invalid username or password.';
+  }
+}
+
+// Enhanced Booking with Logging
+function submitBooking(event) {
+  event.preventDefault();
+  const name = document.getElementById('bookName').value;
+  const email = document.getElementById('bookEmail').value;
+  const phone = document.getElementById('bookPhone').value;
+  selectedApartment = document.getElementById('bookApartment').value;
+  
+  logger.log('BOOKING_SUBMITTED', currentUserName, {
+    customerName: name,
+    email: email,
+    phone: phone,
+    apartment: selectedApartment
+  });
+
+  currentUserName = name;
+  alert(`Booking submitted!\nName: ${name}\nApartment: ${selectedApartment}`);
+  showSection('payment');
+}
+
+// Enhanced Payment Processing with Logging
+function processPayment(event) {
+  event.preventDefault();
+
+  const price = apartmentPrices[selectedApartment] || 0;
+  totalBookings += 1;
+  totalRevenue += price;
+
+  const bookingRef = 'APT-' + Math.floor(Math.random() * 90000 + 10000);
+  
+  const booking = {
+    user: currentUserName,
+    apartment: selectedApartment,
+    price: price,
+    ref: bookingRef,
+    timestamp: new Date().toISOString()
+  };
+
+  bookingHistory.push(booking);
+  localStorage.setItem('bookingHistory', JSON.stringify(bookingHistory));
+
+  logger.log('PAYMENT_PROCESSED', currentUserName, {
+    amount: price,
+    apartment: selectedApartment,
+    reference: bookingRef,
+    paymentMethod: 'Card'
+  });
+
+  updateAdminDashboard();
+  showConfirmation();
+}
+
+// Enhanced Confirmation Display
+function showConfirmation() {
+  document.querySelectorAll('.section').forEach(sec => sec.classList.add('hidden'));
+  const confirmSection = document.getElementById('confirmation');
+  confirmSection.classList.remove('hidden');
+
+  const lastBooking = bookingHistory[bookingHistory.length - 1];
+
+  document.getElementById('confirmName').textContent = lastBooking.user;
+  document.getElementById('confirmApartment').textContent = lastBooking.apartment;
+  document.getElementById('confirmAmount').textContent = 'KES ' + lastBooking.price.toLocaleString();
+  document.getElementById('confirmRef').textContent = lastBooking.ref;
+
+  logger.log('BOOKING_CONFIRMED', currentUserName, {
+    reference: lastBooking.ref,
+    apartment: lastBooking.apartment
+  });
+}
+
+// Enhanced Admin Dashboard
+function updateAdminDashboard() {
+  document.getElementById('bookingCount').textContent = totalBookings;
+  document.getElementById('revenueAmount').textContent = totalRevenue.toLocaleString();
+  document.getElementById('totalLogs').textContent = logger.getAllLogs().length;
+  
+  // Display all existing logs in admin panel
+  const logsContainer = document.getElementById('systemLogs');
+  logsContainer.innerHTML = '';
+  
+  const logs = logger.getAllLogs().slice(-20); // Show last 20 logs
+  logs.reverse().forEach(log => {
+    const logElement = document.createElement('div');
+    logElement.className = 'log-entry';
+    
+    const date = new Date(log.timestamp);
+    logElement.innerHTML = `
+      <span class="log-timestamp">[${date.toLocaleTimeString()}]</span>
+      <span class="log-user">${log.user}</span>
+      <span class="log-action">${log.action}</span>
+      ${Object.keys(log.details).length > 0 ? `<br><small>Details: ${JSON.stringify(log.details)}</small>` : ''}
+    `;
+    
+    logsContainer.appendChild(logElement);
+  });
+
+  logger.log('ADMIN_DASHBOARD_VIEWED', currentUserName);
+}
+
+// Enhanced Booking History Display
+function showBookingHistory() {
+  const list = document.getElementById('bookingList');
+  list.innerHTML = '';
+
+  const userBookings = bookingHistory.filter(b => b.user === currentUserName);
+  
+  logger.log('VIEW_BOOKING_HISTORY', currentUserName, { bookingsCount: userBookings.length });
+  
+  if (userBookings.length === 0) {
+    list.innerHTML = '<p>No bookings found.</p>';
+    return;
+  }
+
+  userBookings.forEach(b => {
+    const div = document.createElement('div');
+    div.className = 'booking-list';
+    const bookingDate = new Date(b.timestamp).toLocaleDateString();
+    div.innerHTML = `
+      <strong>Apartment:</strong> ${b.apartment}<br>
+      <strong>Amount:</strong> KES ${b.price.toLocaleString()}<br>
+      <strong>Reference:</strong> ${b.ref}<br>
+      <strong>Date:</strong> ${bookingDate}
+    `;
+    list.appendChild(div);
+  });
+}
+
+// Update Active Users Count (Simulated)
+function updateActiveUsersCount() {
+  const activeSessions = logger.getAllSessions().filter(s => !s.logoutTime);
+  document.getElementById('activeUsers').textContent = activeSessions.length;
+}
+
+// Enhanced Page Load Logging
+window.addEventListener('load', function() {
+  logger.log('PAGE_LOADED', 'System', { 
+    page: window.location.pathname,
+    userAgent: navigator.userAgent.substring(0, 50) + '...'
+  });
+  updateDigitalClock();
+});
+
+// Log page unload
+window.addEventListener('beforeunload', function() {
+  if (currentUserName) {
+    logger.endSession();
+  }
+});
+
+// Track all form interactions
+document.addEventListener('input', function(e) {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
+    logger.log('FORM_INTERACTION', currentUserName || 'Anonymous', {
+      field: e.target.id || e.target.name || 'unknown',
+      action: 'input'
+    });
+  }
+});
+
+// Track all clicks
+document.addEventListener('click', function(e) {
+  if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') {
+    logger.log('CLICK_EVENT', currentUserName || 'Anonymous', {
+      element: e.target.textContent.trim().substring(0, 30),
+      type: e.target.tagName
+    });
+  }
+});
+
+// Initialize the system
+logger.log('SYSTEM_INITIALIZED', 'System', { 
+  timestamp: new Date().toISOString(),
+  version: '2.0.0'
+});
+
+</script>
+
+</body>
+</html>
